@@ -1,0 +1,1032 @@
+{
+ "_readme": "Edit freely. node: id, title, imprint, medium (music|writing|visual|system|tool|video|story), status (finished|in-progress|perpetual), year, order (sorts within a year on the Time spiral; month.day works), summary, media {type}, links [{label,url}], tags[], optional weight, tone, possible, confirm[]. edge: source, target, kind (lineage|theme|collaborator|contains|remix), note, optional confirm. Images come from tools/build_media.py; add a source there for a new node.",
+ "root": "antinoise",
+ "imprints": {
+  "antinoise": {
+   "name": "AntiNoise Netwerx",
+   "color": "#b8b8ff",
+   "rim": "#e4e4ff"
+  },
+  "slutpop": {
+   "name": "SL{utp}OP",
+   "color": "#ff3d9a",
+   "rim": "#ffc2df"
+  },
+  "noodleverse": {
+   "name": "Noodleverse",
+   "color": "#d9a441",
+   "rim": "#f4dca6"
+  },
+  "borrowed": {
+   "name": "Borrowed Order",
+   "color": "#e6dcc6",
+   "rim": "#fffaf0"
+  },
+  "unfiled": {
+   "name": "Unfiled",
+   "color": "#8d899c",
+   "rim": "#c9c6d6"
+  }
+ },
+ "tones": {
+  "white": {
+   "color": "#f3efe6",
+   "rim": "#ffffff"
+  },
+  "black": {
+   "color": "#17151a",
+   "rim": "#d9d4c8"
+  },
+  "gold": {
+   "color": "#d9a441",
+   "rim": "#f4dca6"
+  }
+ },
+ "nodes": [
+  {
+   "id": "antinoise",
+   "title": "AntiNoise Netwerx",
+   "imprint": "antinoise",
+   "medium": "system",
+   "status": "perpetual",
+   "year": 2026,
+   "order": 1,
+   "summary": "Network over noise. Everything on this map links back here.",
+   "media": {
+    "type": "link"
+   },
+   "tags": [
+    "noise-to-signal",
+    "craft-over-generation"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": [
+    {
+     "label": "antinoise.network",
+     "url": "https://antinoise.network/"
+    }
+   ]
+  },
+  {
+   "id": "slutpop",
+   "title": "SL{utp}OP",
+   "imprint": "slutpop",
+   "medium": "system",
+   "status": "perpetual",
+   "year": 2026,
+   "order": 3,
+   "summary": "The explicit imprint. PINK ON BLAK.",
+   "media": {
+    "type": "gallery"
+   },
+   "tags": [
+    "well-bucket-pull",
+    "chromatic"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": [
+    {
+     "label": "antinoise.network/slutpop",
+     "url": "https://antinoise.network/slutpop/"
+    }
+   ]
+  },
+  {
+   "id": "sp-vision",
+   "title": "Vision Document v0.2",
+   "imprint": "slutpop",
+   "medium": "writing",
+   "status": "finished",
+   "year": 2026,
+   "order": 4,
+   "summary": "The SL{utp}OP vision document, version 0.2.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [
+    "well-bucket-pull",
+    "craft-over-generation",
+    "third-spaces",
+    "noise-to-signal"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "sp-spectrum",
+   "title": "Spectrum Framework",
+   "imprint": "slutpop",
+   "medium": "visual",
+   "status": "finished",
+   "year": 2026,
+   "order": 4,
+   "weight": 8,
+   "summary": "26 subgenres, 676 combinations.",
+   "media": {
+    "type": "gallery"
+   },
+   "tags": [
+    "chromatic"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "sp-thermo",
+   "title": "Thermogenesis",
+   "imprint": "slutpop",
+   "medium": "system",
+   "status": "finished",
+   "year": 2026,
+   "order": 5,
+   "summary": "The Thermogenesis coordinate system.",
+   "media": {
+    "type": "gallery"
+   },
+   "tags": [
+    "chromatic"
+   ],
+   "confirm": [
+    "year",
+    "status"
+   ],
+   "links": []
+  },
+  {
+   "id": "sp-conceptions",
+   "title": "CONCEPTIONS",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 7.15,
+   "summary": "The S1 EP. 10 tracks.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [
+    "well-bucket-pull"
+   ],
+   "confirm": [
+    "status"
+   ],
+   "links": [
+    {
+     "label": "Playlist on Suno",
+     "url": "https://suno.com/playlist/e85c1c96-1a37-43ba-9fe8-ae30ca6a5023"
+    }
+   ]
+  },
+  {
+   "id": "sp-t01",
+   "title": "sl{UTP}op::anthem",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 4.09,
+   "summary": "CONCEPTIONS, track 1 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/ca428e1a-39ab-4e20-b378-a3e0fb0f77f5"
+    }
+   ]
+  },
+  {
+   "id": "sp-t02",
+   "title": "SPELLIN' LESSONS - re:{pos}SESS",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 4.1,
+   "summary": "CONCEPTIONS, track 2 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/b6b2e499-3a7b-4e37-a1d6-b4d8ead6546f"
+    }
+   ]
+  },
+  {
+   "id": "sp-t03",
+   "title": "BUCKET TALK - re:fle{x}³",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 4.1,
+   "summary": "CONCEPTIONS, track 3 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/5dd0f338-7424-4c45-91ce-3627e7ae94b8"
+    }
+   ]
+  },
+  {
+   "id": "sp-t04",
+   "title": "BREAKFAST IN EXILE - re:{FU}SE",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 4.09,
+   "summary": "CONCEPTIONS, track 4 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/e737eaf7-b9e4-4f18-99b6-1d5d642b56aa"
+    }
+   ]
+  },
+  {
+   "id": "sp-t05",
+   "title": "GRAVY MAKING - re:DUCE",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 4.09,
+   "summary": "CONCEPTIONS, track 5 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/ac065ec0-6001-4918-bf54-ca5b64516fb8"
+    }
+   ]
+  },
+  {
+   "id": "sp-t06",
+   "title": "TWISTED-PAIR - re:MISSION",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 7.14,
+   "summary": "CONCEPTIONS, track 6 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/3a03c98e-0d11-47ec-b60c-c71e0238bccf"
+    }
+   ]
+  },
+  {
+   "id": "sp-t07",
+   "title": "SIGNA{L}OSS",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 7.13,
+   "summary": "CONCEPTIONS, track 7 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/a5d1e76d-795e-431a-bf5d-e852447504e6"
+    }
+   ]
+  },
+  {
+   "id": "sp-t08",
+   "title": "DNR - de:FUSE::{n}::re:CURSE",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 7.13,
+   "summary": "CONCEPTIONS, track 8 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/a5c89790-d337-409d-892f-39ea75c6fd7f"
+    }
+   ]
+  },
+  {
+   "id": "sp-t09",
+   "title": "FINAL LOOP - from:EVE:re:NOthing",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 7.14,
+   "summary": "CONCEPTIONS, track 9 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/22f0177b-5a83-4e6b-be93-c2f7bf15b6c7"
+    }
+   ]
+  },
+  {
+   "id": "sp-t10",
+   "title": "SL{utp}OP::ANTHEM",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "finished",
+   "year": 2026,
+   "order": 7.11,
+   "summary": "CONCEPTIONS, track 10 of 10.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [],
+   "confirm": [
+    "track order (taken from the public Suno playlist)"
+   ],
+   "links": [
+    {
+     "label": "Listen on Suno",
+     "url": "https://suno.com/song/aa185674-7d74-439d-9b8e-3370d7823e9d"
+    }
+   ]
+  },
+  {
+   "id": "sp-s2",
+   "title": "S2 / BLAK side",
+   "imprint": "slutpop",
+   "medium": "music",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 11,
+   "summary": "The second season: the BLAK side.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [
+    "chromatic"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "noodleverse",
+   "title": "Noodleverse",
+   "imprint": "noodleverse",
+   "tone": "gold",
+   "medium": "writing",
+   "status": "perpetual",
+   "year": 2022,
+   "order": 1,
+   "summary": "Noodle Loops: writing and music.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [
+    "well-bucket-pull",
+    "diffuse-recurse",
+    "chromatic"
+   ],
+   "confirm": [
+    "year",
+    "which four albums"
+   ],
+   "links": []
+  },
+  {
+   "id": "nv-spectrum",
+   "title": "White/Black spectrum",
+   "imprint": "noodleverse",
+   "tone": "white",
+   "medium": "system",
+   "status": "finished",
+   "year": 2023,
+   "order": 1,
+   "summary": "The White/Black semantic spectrum.",
+   "media": {
+    "type": "gallery"
+   },
+   "tags": [
+    "chromatic"
+   ],
+   "confirm": [
+    "year",
+    "status"
+   ],
+   "links": []
+  },
+  {
+   "id": "nv-method",
+   "title": "Dive / Pull / Compress / Cast / Feed",
+   "imprint": "noodleverse",
+   "tone": "black",
+   "medium": "system",
+   "status": "finished",
+   "year": 2024,
+   "order": 1,
+   "summary": "The Noodleverse methodology.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [
+    "diffuse-recurse",
+    "well-bucket-pull"
+   ],
+   "confirm": [
+    "year",
+    "status"
+   ],
+   "links": []
+  },
+  {
+   "id": "nv-albums",
+   "title": "Noodle Loops albums",
+   "imprint": "noodleverse",
+   "tone": "white",
+   "medium": "music",
+   "status": "finished",
+   "year": 2024,
+   "order": 2,
+   "weight": 4,
+   "summary": "Four albums. Cover shown is from The Noodle Loops.",
+   "media": {
+    "type": "audio"
+   },
+   "tags": [
+    "diffuse-recurse"
+   ],
+   "confirm": [
+    "year",
+    "status",
+    "album titles"
+   ],
+   "links": []
+  },
+  {
+   "id": "codex",
+   "title": "Character Codex",
+   "imprint": "antinoise",
+   "medium": "tool",
+   "status": "perpetual",
+   "year": 2026,
+   "order": 2,
+   "summary": "AI character creation, built not generated.",
+   "media": {
+    "type": "tool"
+   },
+   "tags": [
+    "craft-over-generation",
+    "density-over-slop"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "codex-v1",
+   "title": "Codex v1",
+   "imprint": "antinoise",
+   "medium": "tool",
+   "status": "finished",
+   "year": 2026,
+   "order": 2,
+   "weight": 5,
+   "summary": "Five modules. Finished.",
+   "media": {
+    "type": "tool"
+   },
+   "tags": [
+    "craft-over-generation",
+    "density-over-slop"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "codex-v2",
+   "title": "Codex v2 builder",
+   "imprint": "antinoise",
+   "medium": "tool",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 7,
+   "summary": "The interactive builder, with a SlutPOP mode.",
+   "media": {
+    "type": "tool"
+   },
+   "tags": [
+    "craft-over-generation",
+    "density-over-slop"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "borrowed",
+   "title": "Borrowed Order",
+   "imprint": "borrowed",
+   "medium": "writing",
+   "status": "perpetual",
+   "year": 2026,
+   "order": 11,
+   "summary": "Writing as J Glass.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [
+    "craft-over-generation"
+   ],
+   "confirm": [
+    "year"
+   ],
+   "links": []
+  },
+  {
+   "id": "anthem",
+   "title": "Anthem",
+   "imprint": "borrowed",
+   "medium": "writing",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 11,
+   "summary": "Essay.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [
+    "craft-over-generation"
+   ],
+   "links": []
+  },
+  {
+   "id": "tpose",
+   "title": "T-Pose",
+   "imprint": "borrowed",
+   "medium": "story",
+   "status": "finished",
+   "year": 2026,
+   "order": 11,
+   "summary": "Short story.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [
+    "satire"
+   ],
+   "links": []
+  },
+  {
+   "id": "entropy",
+   "title": "Project Entropy",
+   "imprint": "borrowed",
+   "medium": "writing",
+   "status": "in-progress",
+   "year": 2025,
+   "order": 1,
+   "summary": "Details to confirm.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [],
+   "confirm": [
+    "imprint",
+    "medium",
+    "status",
+    "year",
+    "summary"
+   ],
+   "links": []
+  },
+  {
+   "id": "token",
+   "title": "Token Maxing",
+   "imprint": "unfiled",
+   "medium": "tool",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 11,
+   "summary": "Satirical idle game about AI and tech culture.",
+   "media": {
+    "type": "tool"
+   },
+   "tags": [
+    "satire"
+   ],
+   "confirm": [
+    "imprint"
+   ],
+   "links": []
+  },
+  {
+   "id": "gauntlet",
+   "title": "The Gauntlet",
+   "imprint": "unfiled",
+   "medium": "video",
+   "status": "perpetual",
+   "year": 2025,
+   "order": 1,
+   "summary": "D&D-inspired interactive Twitch show.",
+   "media": {
+    "type": "video"
+   },
+   "tags": [
+    "third-spaces"
+   ],
+   "confirm": [
+    "imprint",
+    "year",
+    "status"
+   ],
+   "links": []
+  },
+  {
+   "id": "genesis-vex",
+   "title": "Genesis Vex",
+   "imprint": "unfiled",
+   "medium": "story",
+   "status": "in-progress",
+   "year": 2024,
+   "order": 1,
+   "summary": "Novel.",
+   "media": {
+    "type": "excerpt"
+   },
+   "tags": [],
+   "confirm": [
+    "imprint",
+    "status",
+    "year",
+    "summary"
+   ],
+   "links": []
+  },
+  {
+   "id": "temporal",
+   "title": "Temporal Post",
+   "imprint": "unfiled",
+   "medium": "tool",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 11,
+   "possible": true,
+   "summary": "Letter app. Partnership undecided.",
+   "media": {
+    "type": "tool"
+   },
+   "tags": [],
+   "confirm": [
+    "whether it joins the map"
+   ],
+   "links": []
+  },
+  {
+   "id": "forum",
+   "title": "The Forum / The Well",
+   "imprint": "antinoise",
+   "medium": "system",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 12,
+   "summary": "The platform this map is one room of.",
+   "media": {
+    "type": "link"
+   },
+   "tags": [
+    "third-spaces",
+    "craft-over-generation",
+    "noise-to-signal"
+   ],
+   "links": []
+  }
+ ],
+ "edges": [
+  {
+   "source": "antinoise",
+   "target": "slutpop",
+   "kind": "contains",
+   "note": "Imprint"
+  },
+  {
+   "source": "antinoise",
+   "target": "noodleverse",
+   "kind": "contains",
+   "note": "Long-term project"
+  },
+  {
+   "source": "antinoise",
+   "target": "codex",
+   "kind": "contains",
+   "note": "Tool line"
+  },
+  {
+   "source": "antinoise",
+   "target": "forum",
+   "kind": "contains",
+   "note": "LABS and LEAD/LIVE made real"
+  },
+  {
+   "source": "antinoise",
+   "target": "token",
+   "kind": "contains",
+   "note": "",
+   "confirm": true
+  },
+  {
+   "source": "antinoise",
+   "target": "gauntlet",
+   "kind": "contains",
+   "note": "",
+   "confirm": true
+  },
+  {
+   "source": "antinoise",
+   "target": "genesis-vex",
+   "kind": "contains",
+   "note": "",
+   "confirm": true
+  },
+  {
+   "source": "antinoise",
+   "target": "borrowed",
+   "kind": "lineage",
+   "note": "J Glass, the person behind all of it"
+  },
+  {
+   "source": "slutpop",
+   "target": "sp-vision",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "slutpop",
+   "target": "sp-spectrum",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "slutpop",
+   "target": "sp-thermo",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "slutpop",
+   "target": "sp-conceptions",
+   "kind": "contains",
+   "note": "S1"
+  },
+  {
+   "source": "slutpop",
+   "target": "sp-s2",
+   "kind": "contains",
+   "note": "S2"
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t01",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t02",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t03",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t04",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t05",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t06",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t07",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t08",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t09",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-t10",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "sp-conceptions",
+   "target": "sp-s2",
+   "kind": "lineage",
+   "note": "S1 to S2"
+  },
+  {
+   "source": "noodleverse",
+   "target": "nv-spectrum",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "noodleverse",
+   "target": "nv-method",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "noodleverse",
+   "target": "nv-albums",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "noodleverse",
+   "target": "slutpop",
+   "kind": "theme",
+   "note": "Convergence"
+  },
+  {
+   "source": "nv-spectrum",
+   "target": "sp-spectrum",
+   "kind": "theme",
+   "note": "Chromatic, not hierarchical"
+  },
+  {
+   "source": "nv-method",
+   "target": "sp-vision",
+   "kind": "theme",
+   "note": "The well, the bucket, the pull"
+  },
+  {
+   "source": "codex",
+   "target": "codex-v1",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "codex",
+   "target": "codex-v2",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "codex-v1",
+   "target": "codex-v2",
+   "kind": "lineage",
+   "note": "v1 to v2"
+  },
+  {
+   "source": "codex-v2",
+   "target": "slutpop",
+   "kind": "theme",
+   "note": "SlutPOP mode"
+  },
+  {
+   "source": "borrowed",
+   "target": "anthem",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "borrowed",
+   "target": "tpose",
+   "kind": "contains",
+   "note": ""
+  },
+  {
+   "source": "borrowed",
+   "target": "entropy",
+   "kind": "contains",
+   "note": "",
+   "confirm": true
+  },
+  {
+   "source": "tpose",
+   "target": "token",
+   "kind": "theme",
+   "note": "Satire of AI culture"
+  },
+  {
+   "source": "sp-vision",
+   "target": "forum",
+   "kind": "lineage",
+   "note": "Community: pending"
+  },
+  {
+   "source": "forum",
+   "target": "slutpop",
+   "kind": "theme",
+   "note": "A tenant, not the landlord"
+  },
+  {
+   "source": "borrowed",
+   "target": "forum",
+   "kind": "theme",
+   "note": "The human voice at the door"
+  },
+  {
+   "source": "gauntlet",
+   "target": "forum",
+   "kind": "theme",
+   "note": "Third spaces",
+   "confirm": true
+  }
+ ]
+}

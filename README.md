@@ -1,0 +1,12 @@
+# The Map
+
+A navigable 3D map of the AntiNoise Netwerx body of work. Static site: no build step, no server.
+
+- `data/map.json` — every work and link. Edit this to add or change nodes.
+- `tools/render_sources.py` — renders page snapshots, framework boards, live-site screenshots and plain cards into `sources/`.
+- `tools/build_media.py` — crops each source to its medium's shape and writes the streamed tiers to `media/` (1024px, 256px, and a 64px atlas for the far view).
+- `js/main.js` — the renderer. Nodes are shaped by medium (record, page, app tile, screen, panel, hexagon), coloured by imprint, and resolve from grain to image as you get closer.
+- `vendor/` — three.js r160, vendored. `fonts/` — Space Grotesk and Space Mono, self-hosted.
+
+Run locally: `python3 -m http.server` in this folder, open http://localhost:8000.
+Add a work: add the node to `data/map.json`, drop its image in `sources/` and list it in `SOURCES` in `tools/build_media.py`, then run `python3 tools/build_media.py`.

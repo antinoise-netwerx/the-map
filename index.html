@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Map · AntiNoise Netwerx</title>
+<meta name="description" content="A navigable map of the AntiNoise Netwerx body of work.">
+<link rel="preload" href="data/map.json" as="fetch" crossorigin>
+<link rel="preload" href="media/atlas.webp" as="image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%225%22 fill=%22%23b8b8ff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/map.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="Three-dimensional map of the AntiNoise body of work. Use the Index for a list view."></canvas>
+<div id="status" class="mono">Resolving the signal</div>
+<div class="top">
+  <h1>The Map</h1>
+  <p class="mono" id="count">AntiNoise Netwerx</p>
+</div>
+<div class="ctl">
+  <div class="seg" role="group" aria-label="Layout">
+    <button id="bMeaning" aria-pressed="true">Meaning</button>
+    <button id="bTime" aria-pressed="false">Time</button>
+  </div>
+  <button class="btn" id="bIndex" aria-expanded="false" aria-controls="drawer">Index</button>
+  <button class="btn" id="bReset">Reset</button>
+</div>
+<div id="labels"></div>
+<svg id="leader" aria-hidden="true"><line id="ld" x1="0" y1="0" x2="0" y2="0" stroke="#b8b8ff" stroke-width="1" opacity="0"/></svg>
+<div id="tip" role="status" aria-live="polite"></div>
+<section id="panel" aria-live="polite" tabindex="-1"></section>
+<nav id="path" aria-label="Path walked"><span class="lab mono">Path</span><div id="crumbs"></div><button class="clr mono" id="bClear">Clear</button></nav>
+<details class="key" id="key"><summary class="mono">Key</summary><ul id="keylist"></ul></details>
+<div id="hint" class="mono">Drag to orbit · scroll to zoom · click a work to dive</div>
+<aside id="drawer" aria-label="Index of works" aria-hidden="true">
+  <div class="dh"><h2>Index</h2><button class="btn" id="bClose" aria-label="Close index">Close</button></div>
+  <input id="q" type="search" placeholder="Filter works" aria-label="Filter works" autocomplete="off">
+  <div id="idx"></div>
+  <div class="keys"><kbd>T</kbd> layout &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>I</kbd> index &nbsp; <kbd>Esc</kbd> back<br><kbd>←→↑↓</kbd> orbit &nbsp; <kbd>+</kbd><kbd>−</kbd> zoom &nbsp; <kbd>N</kbd><kbd>P</kbd> walk the timeline</div>
+</aside>
+<noscript><p style="position:fixed;inset:auto 16px 16px;z-index:9">The Map needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
