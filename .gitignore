@@ -1,3 +1,4 @@
 .netlify
 __pycache__
 tools/_render_*
+data/map.prev.json

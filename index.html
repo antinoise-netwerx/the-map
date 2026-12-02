@@ -28,6 +28,11 @@
   <button class="btn" id="bReset">Reset</button>
 </div>
 <div id="view" role="group" aria-label="View settings">
+  <label class="vr"><span>Spacing</span><output id="vSpaceOut" class="mono">100%</output></label>
+  <input id="vSpace" type="range" min="40" max="300" step="5" value="100" aria-label="Spacing between works">
+  <label class="vr"><span>Work size</span><output id="vSizeOut" class="mono">100%</output></label>
+  <input id="vSize" type="range" min="40" max="250" step="5" value="100" aria-label="Size of works">
+  <button class="lnk mono" id="vScaleReset">Reset spacing and size</button>
   <label class="vr"><span>Depth falloff</span><output id="vFallOut" class="mono">Off</output></label>
   <input id="vFall" type="range" min="0" max="100" step="1" value="0" aria-label="Depth falloff">
   <span class="vr"><span>Connectors</span></span>
@@ -40,12 +45,12 @@
 <section id="panel" aria-live="polite" tabindex="-1"></section>
 <nav id="path" aria-label="Path walked"><span class="lab mono">Path</span><div id="crumbs"></div><button class="clr mono" id="bClear">Clear</button></nav>
 <details class="key" id="key"><summary class="mono">Key</summary><ul id="keylist"></ul></details>
-<div id="hint" class="mono">Drag to orbit · scroll to zoom · click a work to dive</div>
+<div id="hint" class="mono">Drag to orbit · right-drag to pan · scroll to zoom · WASD to fly · click a work to dive</div>
 <aside id="drawer" aria-label="Index of works" aria-hidden="true">
   <div class="dh"><h2>Index</h2><button class="btn" id="bClose" aria-label="Close index">Close</button></div>
   <input id="q" type="search" placeholder="Filter works" aria-label="Filter works" autocomplete="off">
   <div id="idx"></div>
-  <div class="keys"><kbd>T</kbd> layout &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>I</kbd> index &nbsp; <kbd>Esc</kbd> back<br><kbd>←→↑↓</kbd> orbit &nbsp; <kbd>+</kbd><kbd>−</kbd> zoom &nbsp; <kbd>N</kbd><kbd>P</kbd> walk the timeline<br><kbd>C</kbd> connectors &nbsp; <kbd>O</kbd> neighbours only</div>
+  <div class="keys"><kbd>T</kbd> layout &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>I</kbd> index &nbsp; <kbd>Esc</kbd> back<br><kbd>←→↑↓</kbd> orbit &nbsp; <kbd>+</kbd><kbd>−</kbd> zoom &nbsp; <kbd>N</kbd><kbd>P</kbd> walk the timeline<br><kbd>C</kbd> connectors &nbsp; <kbd>O</kbd> neighbours only<br><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly &nbsp; <kbd>Q</kbd><kbd>E</kbd> down, up &nbsp; <kbd>Shift</kbd> faster<br>Right-drag or two fingers to pan &nbsp; <kbd>F</kbd> frame</div>
 </aside>
 <noscript><p style="position:fixed;inset:auto 16px 16px;z-index:9">The Map needs JavaScript.</p></noscript>
 <script type="module" src="js/main.js"></script>

@@ -6,7 +6,7 @@ For every node in data/map.json:
   media/atlas.webp         far tier: every node as a 64px tile in one image, one request
   data/media.json          aspect + atlas rect per node
 
-Source lookup: SOURCES below maps a node to its file; MOSAICS builds parents from children.
+Source lookup: a node's own "cover" (or image media) when it is a file in the repo, else SOURCES below; MOSAICS builds parents from children.
 Shape follows the node's medium (record, page, app tile, screen, panel, hexagon).
 Run: python3 tools/build_media.py
 """
@@ -17,7 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / "sources", ROOT / "media"
 (OUT / "n").mkdir(parents=True, exist_ok=True)
 
-ASPECT = {"music": (1, 1), "writing": (3, 4), "story": (3, 4), "tool": (1, 1), "video": (16, 9), "visual": (1, 1), "system": (1, 1)}
+ASPECT = {"music": (1, 1), "writing": (3, 4), "story": (3, 4), "tool": (1, 1), "video": (16, 9), "visual": (1, 1), "system": (1, 1), "profile": (1, 1)}
+ROUND = {"record", "hexagon", "circle", "diamond"}; MED_ROUND = {"music", "system", "profile"}  # drawn in a square
 # node id -> (source file, crop anchor). Anchor "top" keeps the head of a page or screen; "center" keeps the middle of art.
 SOURCES = {f"sp-t{i:02d}": (f"sp-t{i:02d}.jpg", "center") for i in range(1, 11)}
 SOURCES.update({
@@ -57,6 +58,11 @@ def main():
         for k, v in enumerate(n.get("versions", [])[:-1]):
             nodes[f'{n["id"]}~{k}'] = {"id": f'{n["id"]}~{k}', "medium": n["medium"], "aspect": v.get("aspect")}
     cache = {k: Image.open(SRC / f).convert("RGB") for k, (f, _) in SOURCES.items() if (SRC / f).exists()}
+    own = {}  # covers set in the studio win over SOURCES
+    for n in data["nodes"]:
+        c = n.get("cover") or ((n.get("media") or {}).get("type") == "image" and (n.get("media") or {}).get("src")) or ""
+        if c and not c.startswith(("http:", "https:", "upload:")) and (ROOT / c).is_file():
+            cache[n["id"]] = Image.open(ROOT / c).convert("RGB"); own[n["id"]] = c
     for k, kids in MOSAICS.items():
         cache[k] = mosaic(kids, cache)
     ids = [i for i in nodes if i in cache]
@@ -66,7 +72,11 @@ def main():
     atlas = Image.new("RGB", (side, side), "#0a0a0a")
     meta = {}
     for j, i in enumerate(ids):
-        n = nodes[i]; aspect = tuple(n["aspect"]) if n.get("aspect") else ASPECT.get(n["medium"], (1, 1))
+        n = nodes[i]
+        if n.get("aspect"): aspect = tuple(n["aspect"])
+        elif n.get("shape") in ROUND or (not n.get("shape") and n.get("medium") in MED_ROUND): aspect = (1, 1)
+        elif i in own: g = math.gcd(*cache[i].size); aspect = (cache[i].width // g, cache[i].height // g)
+        else: aspect = ASPECT.get(n.get("medium"), (1, 1))
         anchor = SOURCES.get(i, ("", "center"))[1]
         im = crop(cache[i], aspect, anchor)
         for size in (1024, 256):
@@ -79,6 +89,7 @@ def main():
         atlas.paste(tile, (x, y))
         ver = hashlib.sha1((OUT / "n" / f"{i}-1024.webp").read_bytes() + (OUT / "n" / f"{i}-256.webp").read_bytes()).hexdigest()[:8]
         meta[i] = {"aspect": list(aspect), "v": ver, "tile": [(x + PAD) / side, (y + PAD) / side, (x + TILE - PAD) / side, (y + TILE - PAD) / side]}
+        if i in own: meta[i]["src"] = own[i]  # the viewer uses these tiers only while the cover is still this file
     atlas.save(OUT / "atlas.webp", quality=85)
     av = hashlib.sha1((OUT / "atlas.webp").read_bytes()).hexdigest()[:8]  # content hashes bust long-lived caches when an image changes
     (ROOT / "data" / "media.json").write_text(json.dumps({"atlas": f"media/atlas.webp?v={av}", "nodes": meta}, indent=1))
