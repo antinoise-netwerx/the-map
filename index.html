@@ -23,8 +23,16 @@
     <button id="bMeaning" aria-pressed="true">Meaning</button>
     <button id="bTime" aria-pressed="false">Time</button>
   </div>
+  <button class="btn" id="bView" aria-expanded="false" aria-controls="view">View</button>
   <button class="btn" id="bIndex" aria-expanded="false" aria-controls="drawer">Index</button>
   <button class="btn" id="bReset">Reset</button>
+</div>
+<div id="view" role="group" aria-label="View settings">
+  <label class="vr"><span>Depth falloff</span><output id="vFallOut" class="mono">Off</output></label>
+  <input id="vFall" type="range" min="0" max="100" step="1" value="0" aria-label="Depth falloff">
+  <span class="vr"><span>Connectors</span></span>
+  <div class="seg" id="vLinks"><button data-v="all" aria-pressed="true">All</button><button data-v="focus" aria-pressed="false">Focused</button><button data-v="off" aria-pressed="false">Off</button></div>
+  <button class="tog" id="vIso" aria-pressed="false">Only show a dived work's neighbours</button>
 </div>
 <div id="labels"></div>
 <svg id="leader" aria-hidden="true"><line id="ld" x1="0" y1="0" x2="0" y2="0" stroke="#b8b8ff" stroke-width="1" opacity="0"/></svg>
@@ -37,7 +45,7 @@
   <div class="dh"><h2>Index</h2><button class="btn" id="bClose" aria-label="Close index">Close</button></div>
   <input id="q" type="search" placeholder="Filter works" aria-label="Filter works" autocomplete="off">
   <div id="idx"></div>
-  <div class="keys"><kbd>T</kbd> layout &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>I</kbd> index &nbsp; <kbd>Esc</kbd> back<br><kbd>←→↑↓</kbd> orbit &nbsp; <kbd>+</kbd><kbd>−</kbd> zoom &nbsp; <kbd>N</kbd><kbd>P</kbd> walk the timeline</div>
+  <div class="keys"><kbd>T</kbd> layout &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>I</kbd> index &nbsp; <kbd>Esc</kbd> back<br><kbd>←→↑↓</kbd> orbit &nbsp; <kbd>+</kbd><kbd>−</kbd> zoom &nbsp; <kbd>N</kbd><kbd>P</kbd> walk the timeline<br><kbd>C</kbd> connectors &nbsp; <kbd>O</kbd> neighbours only</div>
 </aside>
 <noscript><p style="position:fixed;inset:auto 16px 16px;z-index:9">The Map needs JavaScript.</p></noscript>
 <script type="module" src="js/main.js"></script>

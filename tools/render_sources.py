@@ -143,12 +143,17 @@ JOBS = {
     "genesis-vex": ("page",   lambda: card("unfiled", "Genesis Vex", "novel · details to confirm")),
     "gauntlet":    ("wide",   lambda: card("unfiled", "The Gauntlet", "interactive Twitch show")),
     "temporal":    ("square", lambda: card("unfiled", "Temporal Post", "letter app · possible")),
+    "hago":        ("wide",   lambda: card("unfiled", "Have a Good One", "live-action sketch")),
 }
+
+import sys
+ONLY = set(sys.argv[1:])  # optional: render only these keys, skip live shots
 
 async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch(executable_path="/usr/bin/google-chrome")
         for key, (shape, fn) in JOBS.items():
+            if ONLY and key not in ONLY: continue
             w, h = SIZE[shape]
             pg = await b.new_page(viewport={"width": w, "height": h})
             tmp = ROOT / "tools" / f"_render_{key}.html"
@@ -160,6 +165,7 @@ async def main():
             tmp.unlink()
             print("rendered", key)
         # live pages and the Codex builder's first screen
+        if ONLY: await b.close(); return
         for key, url, vw, vh in [("antinoise", "https://antinoise.network/", 1200, 1200),
                                  ("slutpop", "https://antinoise.network/slutpop/", 1200, 1200),
                                  ("codex-v2", CODEX_HTML, 760, 760)]:

@@ -87,7 +87,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #idx button span{font-size:11px;color:var(--mute)}
 #drawer .keys{padding:10px 18px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--mute);line-height:1.8}
 kbd{font-family:'Space Mono',monospace;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--ink)}
+#view{position:fixed;top:72px;right:max(16px,env(safe-area-inset-right));z-index:7;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 16px;display:none;flex-direction:column;gap:10px}
+#view.on{display:flex}
+#view .vr{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+#view output{color:var(--ink);font-size:12px}
+#view input[type=range]{width:100%;accent-color:var(--sig);min-height:28px}
+#view .seg{align-self:flex-start}
+.tog{min-height:44px;text-align:left;padding:0 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--mute)}
+.tog[aria-pressed=true]{color:var(--sig);border-color:var(--vio);background:#1b1a26}
 @media(max-width:700px){
+  #view{top:auto;bottom:calc(72px + env(safe-area-inset-bottom));right:12px;left:12px;width:auto}
   .top{padding:14px 16px}
   .top h1{font-size:24px}
   .ctl{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));right:12px}

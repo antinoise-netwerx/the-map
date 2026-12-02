@@ -85,20 +85,35 @@ function meaningLayout() {
   for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) {
     const s = (N[a].tags || []).filter(t => (N[b].tags || []).includes(t)).length; if (s) pairs.push([a, b, s]); }
   const rest = {contains: 24, lineage: 42, theme: 50, collaborator: 44, remix: 38};
-  for (let it = 0; it < 520; it++) {
-    const cool = 1 - it / 520;
+  // serial preset: a parent with `serial` spirals its children out in order, each a fixed turn and a fixed step further out
+  const serials = N.filter(n => n.serial).map(n => ({n, kids: E.filter(e => e.kind === 'contains' && e.a === n).map(e => e.b).sort((a, b) => (a.track ?? 99) - (b.track ?? 99))}));
+  const pinned = new Set(serials.flatMap(s => s.kids.map(k => k.i)));
+  const placeSerials = () => serials.forEach(({n, kids}) => {
+    const o = p[n.i], u = o.clone().normalize(); if (u.lengthSq() < .5) u.set(0, 1, 0);
+    const e1 = new THREE.Vector3().crossVectors(u, Math.abs(u.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), e2 = new THREE.Vector3().crossVectors(u, e1);
+    const {first = 18, step = 5, turn = 36, lift = 1} = n.serial;
+    // wound around a sphere: each child turns a fixed angle in azimuth, steps from the outward pole toward the inward one, and sits a fixed step further out
+    kids.forEach((k, j) => { const az = j * turn * Math.PI / 180, pol = .2 + 1.35 * j / Math.max(1, kids.length - 1), r = first + j * step;
+      const sp = Math.sin(pol), cp = Math.cos(pol);
+      p[k.i].copy(o).addScaledVector(u, cp * r * lift).addScaledVector(e1, Math.cos(az) * sp * r).addScaledVector(e2, Math.sin(az) * sp * r); v[k.i].set(0, 0, 0); });
+  });
+  for (let it = 0; it < 700; it++) {
+    const cool = 1 - Math.min(it, 520) / 520;
+    if (it >= 420) placeSerials();
     f.forEach(x => x.set(0, 0, 0));
     for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) {
       d.subVectors(p[a], p[b]); const q = Math.max(d.lengthSq(), 4), k = 3000 / q;
       d.normalize().multiplyScalar(k); f[a].add(d); f[b].sub(d); }
-    E.forEach(e => { d.subVectors(p[e.b.i], p[e.a.i]); const L = d.length() || 1, k = (L - rest[e.kind]) * (e.kind === 'contains' ? .07 : .03);
+    E.forEach(e => { if (it >= 420 && (pinned.has(e.b.i) || pinned.has(e.a.i)) && e.kind === 'contains') return;
+      d.subVectors(p[e.b.i], p[e.a.i]); const L = d.length() || 1, k = (L - rest[e.kind]) * (e.kind === 'contains' ? .07 : .03);
       d.multiplyScalar(k / L); f[e.a.i].add(d); f[e.b.i].sub(d); });
     pairs.forEach(([a, b, s]) => { d.subVectors(p[b], p[a]); const L = d.length() || 1, k = (L - 46) * .004 * s;
       d.multiplyScalar(k / L); f[a].add(d); f[b].sub(d); });
     N.forEach(n => { const A = anchor[n.imprint] || anchor.unfiled, k = n.id === D.root ? .2 : n.possible ? .05 : .014;
       d.copy(n.possible ? A.clone().multiplyScalar(1.3) : A).sub(p[n.i]).multiplyScalar(k); f[n.i].add(d); });
-    N.forEach((n, i) => { v[i].add(f[i]).multiplyScalar(.55); p[i].addScaledVector(v[i], .5 + cool); });
+    N.forEach((n, i) => { if (it >= 420 && pinned.has(i)) return; v[i].add(f[i]).multiplyScalar(.55); p[i].addScaledVector(v[i], .5 + cool * (it < 520 ? 1 : .3)); });
   }
+  placeSerials();
   const real = p.filter((x, i) => !N[i].possible), c = real.reduce((a, x) => a.add(x), new THREE.Vector3()).multiplyScalar(1 / real.length);
   p.forEach(x => x.sub(c));
   const m = Math.max(...real.map(x => x.length())); p.forEach(x => x.multiplyScalar(128 / m));
@@ -134,16 +149,17 @@ const atlas = prepTex(await loader.loadAsync(M.atlas));
 const BLANK = new THREE.DataTexture(new Uint8Array([10, 10, 10, 255]), 1, 1); BLANK.needsUpdate = true;
 
 /* nodes: one billboard per work, shaped by medium, image streamed by distance */
-const shared = {uTime: {value: 0}, uFade: {value: 0}, uAtlas: {value: atlas}};
-const NODE_VS = `uniform float uSize;uniform vec2 uAsp;varying vec2 vUv;
-void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);mv.xy+=position.xy*uAsp*uSize*1.45;gl_Position=projectionMatrix*mv;}`;
+const shared = {uTime: {value: 0}, uFade: {value: 0}, uAtlas: {value: atlas}, uFogNear: {value: 0}, uFogRange: {value: 1e5}};
+const NODE_VS = `uniform float uSize;uniform vec2 uAsp;varying vec2 vUv;varying float vDepth;
+void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);vDepth=-mv.z;mv.xy+=position.xy*uAsp*uSize*1.45;gl_Position=projectionMatrix*mv;}`;
 const NODE_FS = `precision highp float;
 uniform sampler2D uAtlas,uHi;uniform vec4 uTile;uniform vec2 uAsp;uniform vec3 uCol,uRim;
-uniform float uShape,uStat,uSeed,uHL,uFade,uTime,uPx,uHiMix;varying vec2 vUv;
+uniform float uShape,uStat,uSeed,uHL,uFade,uTime,uPx,uHiMix,uFogNear,uFogRange;varying vec2 vUv;varying float vDepth;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float hex(vec2 p,float r){p=abs(p);return max(dot(p,vec2(.8660254,.5)),p.y)-r;}
 void main(){
+  if(uHL<.05)discard;
   vec2 q=(vUv*2.-1.)*1.45;            // shape space: the shape fills -1..1, the margin holds rings and glow
   vec2 p=q*uAsp;                       // true-aspect space for the SDF
   float d;
@@ -175,13 +191,14 @@ void main(){
   if(uStat>1.5&&uStat<2.5){float ph=fract(uTime*.3+uSeed);float rg=smoothstep(.04,0.,abs(d-ph*.38))*(1.-ph)*.8*step(0.,d);col=mix(col,uRim,rg/(max(a,rg)+1e-4));a=max(a,rg);}
   if(uStat>2.5){a*=.45;}
   if(uHL<.5){col*=.4;a*=.45;}
+  float fog=clamp((vDepth-uFogNear)/uFogRange,0.,1.);col*=1.-fog*.75;a*=1.-fog*.85;
   a*=uFade;if(a<.01)discard;
   gl_FragColor=vec4(col,a);
 }`;
 const quad = new THREE.PlaneGeometry(1, 1);
 N.forEach(n => {
   n.mat = new THREE.ShaderMaterial({
-    uniforms: {uAtlas: shared.uAtlas, uTime: shared.uTime, uFade: shared.uFade, uHi: {value: BLANK}, uHiMix: {value: 0},
+    uniforms: {uAtlas: shared.uAtlas, uTime: shared.uTime, uFade: shared.uFade, uFogNear: shared.uFogNear, uFogRange: shared.uFogRange, uHi: {value: BLANK}, uHiMix: {value: 0},
       uTile: {value: new THREE.Vector4(...n.tile)}, uAsp: {value: new THREE.Vector2(n.ax, n.ay)}, uCol: {value: n.col}, uRim: {value: n.rim},
       uShape: {value: SHAPE[n.medium] ?? 4}, uStat: {value: n.stat}, uSeed: {value: n.seed}, uHL: {value: 1}, uPx: {value: 0}, uSize: {value: n.size / 2}},
     vertexShader: NODE_VS, fragmentShader: NODE_FS, transparent: true, depthWrite: false, extensions: {derivatives: true}
@@ -199,9 +216,9 @@ eg.setAttribute('dash', new THREE.BufferAttribute(new Float32Array(E.length * 2)
 const BASE = {contains: .2, lineage: .55, theme: .4, collaborator: .4, remix: .4};
 E.forEach(e => { eg.attributes.color.setXYZ(e.i*2, e.a.edgeCol.r, e.a.edgeCol.g, e.a.edgeCol.b); eg.attributes.color.setXYZ(e.i*2+1, e.b.edgeCol.r, e.b.edgeCol.g, e.b.edgeCol.b);
   const dsh = e.kind === 'theme' || e.kind === 'remix' ? 1 : 0; eg.attributes.dash.setX(e.i*2, dsh); eg.attributes.dash.setX(e.i*2+1, dsh); });
-const edgeMat = new THREE.ShaderMaterial({uniforms: {uFade: {value: 0}}, transparent: true, depthWrite: false, vertexColors: true,
-  vertexShader: `attribute float alpha,dist,dash;varying vec3 vC;varying float vA,vD,vDash;void main(){vC=color;vA=alpha;vD=dist;vDash=dash;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `uniform float uFade;varying vec3 vC;varying float vA,vD,vDash;void main(){if(vDash>.5&&fract(vD/3.6)>.55)discard;gl_FragColor=vec4(vC,vA*uFade);}`});
+const edgeMat = new THREE.ShaderMaterial({uniforms: {uFade: {value: 0}, uFogNear: shared.uFogNear, uFogRange: shared.uFogRange}, transparent: true, depthWrite: false, vertexColors: true,
+  vertexShader: `attribute float alpha,dist,dash;varying vec3 vC;varying float vA,vD,vDash,vDepth;void main(){vC=color;vA=alpha;vD=dist;vDash=dash;vec4 mv=modelViewMatrix*vec4(position,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader: `uniform float uFade,uFogNear,uFogRange;varying vec3 vC;varying float vA,vD,vDash,vDepth;void main(){if(vDash>.5&&fract(vD/3.6)>.55)discard;float fog=clamp((vDepth-uFogNear)/uFogRange,0.,1.);gl_FragColor=vec4(vC,vA*uFade*(1.-fog*.9));}`});
 const edges = new THREE.LineSegments(eg, edgeMat); edges.frustumCulled = false; scene.add(edges);
 
 function mkLine(n, color) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
@@ -270,6 +287,7 @@ const years = [...new Set(timeOrder.map(n => n.year))].map(y => { const n = time
 /* ---------- state ---------- */
 let W = 1, H = 1, scale = 1, sheet = false;
 let focus = null, hover = null, flight = null, idleT = 0, walkEdge = null;
+const view = {falloff: 0, links: 'all', isolate: false}; // falloff 0..100, links all|focus|off
 const path = [];
 const scr = N.map(() => ({x: 0, y: 0, r: 0, z: 2}));
 const v3 = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -289,8 +307,12 @@ addEventListener('resize', resize); resize();
 
 function setHL() {
   const f = hover || focus, set = f && new Set([f.id, ...f.nb.map(x => x.n.id)]);
-  N.forEach(n => n.mat.uniforms.uHL.value = !set ? 1 : n === f || n === focus ? 2 : set.has(n.id) ? 1.2 : .2);
-  E.forEach(e => { const a = !f ? BASE[e.kind] : (e === walkEdge ? 1 : (e.a === f || e.b === f) ? .95 : .04) * (e.confirm ? .7 : 1);
+  const iso = view.isolate && focus, fset = iso && new Set([focus.id, ...focus.nb.map(x => x.n.id)]);
+  N.forEach(n => { n.hidden = iso && !fset.has(n.id); n.mat.uniforms.uHL.value = n.hidden ? 0 : !set ? 1 : n === f || n === focus ? 2 : set.has(n.id) ? 1.2 : .2; });
+  E.forEach(e => { const touches = f && (e.a === f || e.b === f);
+    let a = !f ? BASE[e.kind] : (e === walkEdge ? 1 : touches ? .95 : .04) * (e.confirm ? .7 : 1);
+    if (view.links === 'off' && e !== walkEdge) a = 0; else if (view.links === 'focus' && !touches && e !== walkEdge) a = 0;
+    if (e.a.hidden || e.b.hidden) a = 0;
     eg.attributes.alpha.setX(e.i*2, a); eg.attributes.alpha.setX(e.i*2+1, a); });
   eg.attributes.alpha.needsUpdate = true;
 }
@@ -357,11 +379,22 @@ function setLayout(l) {
 $('#bMeaning').onclick = () => setLayout('meaning');
 $('#bTime').onclick = () => setLayout('time');
 $('#bReset').onclick = reset;
+function setView(patch) {
+  Object.assign(view, patch);
+  $('#vFall').value = view.falloff; $('#vFallOut').textContent = view.falloff ? view.falloff : 'Off';
+  document.querySelectorAll('#vLinks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view.links));
+  $('#vIso').setAttribute('aria-pressed', view.isolate);
+  setHL();
+}
+$('#bView').onclick = () => { const on = !$('#view').classList.contains('on'); $('#view').classList.toggle('on', on); $('#bView').setAttribute('aria-expanded', on); };
+$('#vFall').oninput = e => setView({falloff: +e.target.value});
+$('#vLinks').onclick = e => { const b = e.target.closest('button[data-v]'); if (b) setView({links: b.dataset.v}); };
+$('#vIso').onclick = () => setView({isolate: !view.isolate});
 
 /* ---------- pointer ---------- */
 let down = null;
 function pick(x, y) { let best = null, bd = 1e9;
-  N.forEach(n => { const s = scr[n.i]; if (s.z > 1) return; const d = Math.hypot(s.x - x, s.y - y), lim = Math.max(14, s.r + 4); if (d < lim && d / lim + s.z * .01 < bd) { bd = d / lim + s.z * .01; best = n; } });
+  N.forEach(n => { const s = scr[n.i]; if (s.z > 1 || n.hidden) return; const d = Math.hypot(s.x - x, s.y - y), lim = Math.max(14, s.r + 4); if (d < lim && d / lim + s.z * .01 < bd) { bd = d / lim + s.z * .01; best = n; } });
   return best; }
 function showTip(n) {
   const t = $('#tip'); t.style.setProperty('--c', n.impColor);
@@ -397,6 +430,8 @@ addEventListener('keydown', e => {
   else if (k === 't' || k === 'T') setLayout(layout === 'time' ? 'meaning' : 'time');
   else if (k === 'r' || k === 'R') reset();
   else if (k === 'i' || k === 'I') setDrawer(!$('#drawer').classList.contains('on'));
+  else if (k === 'c' || k === 'C') setView({links: {all: 'focus', focus: 'off', off: 'all'}[view.links]});
+  else if (k === 'o' || k === 'O') setView({isolate: !view.isolate});
   else if (k === 'ArrowLeft') orbit(-.12, 0); else if (k === 'ArrowRight') orbit(.12, 0);
   else if (k === 'ArrowUp') orbit(0, -.1); else if (k === 'ArrowDown') orbit(0, .1);
   else if (k === '+' || k === '=') zoom(.85); else if (k === '-' || k === '_') zoom(1.18);
@@ -462,8 +497,10 @@ function frame(now) {
     s.r = .5 * n.size * scale / Math.max(dist, 1);
     n.mat.uniforms.uPx.value = s.r * 2;
     const near = dist < 90 + n.size * 3;
-    s.show = fade > .5 && s.z < 1 && n !== hover && n !== focus && (set ? set.has(n.id) : (n.depth <= (sheet ? 1 : 2) || near));
+    s.show = fade > .5 && s.z < 1 && !n.hidden && n !== hover && n !== focus && (set ? set.has(n.id) : (n.depth <= (sheet ? 1 : 2) || near));
   });
+  const td = camera.position.distanceTo(controls.target);
+  shared.uFogNear.value = td * .85; shared.uFogRange.value = view.falloff ? 30 + (100 - view.falloff) * 4 : 1e5;
   streamLOD(now);
   renderer.render(scene, camera);
 

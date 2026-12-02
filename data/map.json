@@ -1,5 +1,5 @@
 {
- "_readme": "Edit freely. node: id, title, imprint, medium (music|writing|visual|system|tool|video|story), status (finished|in-progress|perpetual), year, order (sorts within a year on the Time spiral; month.day works), summary, media {type}, links [{label,url}], tags[], optional weight, tone, possible, confirm[]. edge: source, target, kind (lineage|theme|collaborator|contains|remix), note, optional confirm. Images come from tools/build_media.py; add a source there for a new node.",
+ "_readme": "Edit freely. node: id, title, imprint, medium (music|writing|visual|system|tool|video|story), status (finished|in-progress|perpetual), year, order (sorts within a year on the Time spiral; month.day works), summary, media {type}, links [{label,url}], tags[], optional weight, serial {first, step, turn, lift} on a parent to spiral its children out in order (children carry track: 1..n), tone, possible, confirm[]. edge: source, target, kind (lineage|theme|collaborator|contains|remix), note, optional confirm. Images come from tools/build_media.py; add a source there for a new node.",
  "root": "antinoise",
  "imprints": {
   "antinoise": {
@@ -183,7 +183,13 @@
      "label": "Playlist on Suno",
      "url": "https://suno.com/playlist/e85c1c96-1a37-43ba-9fe8-ae30ca6a5023"
     }
-   ]
+   ],
+   "serial": {
+    "first": 22,
+    "step": 6,
+    "turn": 36,
+    "lift": 1
+   }
   },
   {
    "id": "sp-t01",
@@ -206,7 +212,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/ca428e1a-39ab-4e20-b378-a3e0fb0f77f5"
     }
-   ]
+   ],
+   "track": 1
   },
   {
    "id": "sp-t02",
@@ -229,7 +236,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/b6b2e499-3a7b-4e37-a1d6-b4d8ead6546f"
     }
-   ]
+   ],
+   "track": 2
   },
   {
    "id": "sp-t03",
@@ -252,7 +260,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/5dd0f338-7424-4c45-91ce-3627e7ae94b8"
     }
-   ]
+   ],
+   "track": 3
   },
   {
    "id": "sp-t04",
@@ -275,7 +284,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/e737eaf7-b9e4-4f18-99b6-1d5d642b56aa"
     }
-   ]
+   ],
+   "track": 4
   },
   {
    "id": "sp-t05",
@@ -298,7 +308,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/ac065ec0-6001-4918-bf54-ca5b64516fb8"
     }
-   ]
+   ],
+   "track": 5
   },
   {
    "id": "sp-t06",
@@ -321,7 +332,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/3a03c98e-0d11-47ec-b60c-c71e0238bccf"
     }
-   ]
+   ],
+   "track": 6
   },
   {
    "id": "sp-t07",
@@ -344,7 +356,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/a5d1e76d-795e-431a-bf5d-e852447504e6"
     }
-   ]
+   ],
+   "track": 7
   },
   {
    "id": "sp-t08",
@@ -367,7 +380,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/a5c89790-d337-409d-892f-39ea75c6fd7f"
     }
-   ]
+   ],
+   "track": 8
   },
   {
    "id": "sp-t09",
@@ -390,7 +404,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/22f0177b-5a83-4e6b-be93-c2f7bf15b6c7"
     }
-   ]
+   ],
+   "track": 9
   },
   {
    "id": "sp-t10",
@@ -413,7 +428,8 @@
      "label": "Listen on Suno",
      "url": "https://suno.com/song/aa185674-7d74-439d-9b8e-3370d7823e9d"
     }
-   ]
+   ],
+   "track": 10
   },
   {
    "id": "sp-s2",
@@ -768,6 +784,44 @@
     "noise-to-signal"
    ],
    "links": []
+  },
+  {
+   "id": "the-map",
+   "title": "The Map",
+   "imprint": "antinoise",
+   "medium": "tool",
+   "status": "in-progress",
+   "year": 2026,
+   "order": 12.01,
+   "summary": "A navigable web of work, linked by the ideas it touches. One of the Forum's four rooms.",
+   "media": {
+    "type": "tool"
+   },
+   "links": [],
+   "tags": [
+    "third-spaces",
+    "noise-to-signal"
+   ]
+  },
+  {
+   "id": "hago",
+   "title": "Have a Good One",
+   "imprint": "unfiled",
+   "medium": "video",
+   "status": "finished",
+   "year": 2026,
+   "order": 1,
+   "summary": "Live-action sketch.",
+   "media": {
+    "type": "video"
+   },
+   "links": [],
+   "tags": [],
+   "confirm": [
+    "imprint",
+    "year",
+    "status"
+   ]
   }
  ],
  "edges": [
@@ -1026,6 +1080,26 @@
    "target": "forum",
    "kind": "theme",
    "note": "Third spaces",
+   "confirm": true
+  },
+  {
+   "source": "forum",
+   "target": "the-map",
+   "kind": "contains",
+   "note": "One of four rooms"
+  },
+  {
+   "source": "hago",
+   "target": "gauntlet",
+   "kind": "theme",
+   "note": "",
+   "confirm": true
+  },
+  {
+   "source": "hago",
+   "target": "the-map",
+   "kind": "theme",
+   "note": "",
    "confirm": true
   }
  ]

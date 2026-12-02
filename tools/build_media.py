@@ -28,9 +28,10 @@ SOURCES.update({
     "codex-v2": ("codex-v2.png", "top"), "borrowed": ("borrowed.png", "center"), "anthem": ("anthem.png", "center"),
     "tpose": ("tpose.png", "center"), "entropy": ("entropy.png", "center"), "token": ("token.png", "top"),
     "gauntlet": ("gauntlet.png", "center"), "genesis-vex": ("genesis-vex.png", "center"), "temporal": ("temporal.png", "center"),
-    "forum": ("forum.png", "top"),
+    "forum": ("forum.png", "top"), "sp-conceptions": ("sp-conceptions.jpg", "center"),
+    "the-map": ("the-map.png", "center"), "hago": ("hago.png", "center"),
 })
-MOSAICS = {"sp-conceptions": [f"sp-t{i:02d}" for i in range(1, 10)], "codex": ["codex-v1", "codex-v2"]}
+MOSAICS = {"codex": ["codex-v1", "codex-v2"]}
 TILE, PAD = 64, 2
 
 def crop(im, aspect, anchor):
