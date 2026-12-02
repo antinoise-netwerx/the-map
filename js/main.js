@@ -13,7 +13,7 @@ const MED = {music:'Music', writing:'Writing', visual:'Visual system', system:'S
 const STAT = {finished:'Finished', 'in-progress':'In progress', perpetual:'Perpetual'};
 const SHAPE = {music: 0, writing: 1, story: 1, tool: 2, video: 3, visual: 4, system: 5}; // record, page, app tile, screen, panel, hexagon
 const KIND_ORDER = {lineage:0, contains:1, theme:2, collaborator:3, remix:4};
-const thumb = (id, size) => `media/n/${encodeURIComponent(id)}-${size}.webp`;
+const thumb = (id, size) => `media/n/${encodeURIComponent(id)}-${size}.webp?v=${M.nodes[id]?.v || ''}`;
 
 const [D, M] = await Promise.all([fetch('data/map.json').then(r => r.json()), fetch('data/media.json').then(r => r.json())]);
 
@@ -91,11 +91,11 @@ function meaningLayout() {
   const placeSerials = () => serials.forEach(({n, kids}) => {
     const o = p[n.i], u = o.clone().normalize(); if (u.lengthSq() < .5) u.set(0, 1, 0);
     const e1 = new THREE.Vector3().crossVectors(u, Math.abs(u.y) > .9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize(), e2 = new THREE.Vector3().crossVectors(u, e1);
-    const {first = 18, step = 5, turn = 36, lift = 1} = n.serial;
-    // wound around a sphere: each child turns a fixed angle in azimuth, steps from the outward pole toward the inward one, and sits a fixed step further out
-    kids.forEach((k, j) => { const az = j * turn * Math.PI / 180, pol = .2 + 1.35 * j / Math.max(1, kids.length - 1), r = first + j * step;
-      const sp = Math.sin(pol), cp = Math.cos(pol);
-      p[k.i].copy(o).addScaledVector(u, cp * r * lift).addScaledVector(e1, Math.cos(az) * sp * r).addScaledVector(e2, Math.sin(az) * sp * r); v[k.i].set(0, 0, 0); });
+    const {first = 18, step = 5, turn = 137.508} = n.serial;
+    // sprout points spread evenly over the whole sphere around the parent: each child turns a fixed angle (golden angle by default),
+    // steps from the outward pole to the inward one in equal-area bands, and sits a fixed step further out than the last
+    kids.forEach((k, j) => { const az = j * turn * Math.PI / 180, cp = 1 - 2 * (j + .5) / kids.length, sp = Math.sqrt(1 - cp * cp), r = first + j * step;
+      p[k.i].copy(o).addScaledVector(u, cp * r).addScaledVector(e1, Math.cos(az) * sp * r).addScaledVector(e2, Math.sin(az) * sp * r); v[k.i].set(0, 0, 0); });
   });
   for (let it = 0; it < 700; it++) {
     const cool = 1 - Math.min(it, 520) / 520;
@@ -268,7 +268,7 @@ function streamLOD(now) {
     const tier = px > 300 && c[1024] < BUDGET[1024] ? 1024 : px > 70 && c[256] < BUDGET[256] ? 256 : 0;
     if (tier) { c[tier]++; n.wantHi = tier; } });
   N.forEach(n => {
-    if (!n.wantHi) return;
+    if (!n.wantHi || n.video) return;
     const big = want(thumb(n.id, n.wantHi)), mid = n.wantHi === 1024 ? want(thumb(n.id, 256)) : big;
     const use = big.state === 'ready' ? big : mid.state === 'ready' ? mid : null;
     if (use && n.mat.uniforms.uHi.value !== use.tex) { n.mat.uniforms.uHi.value = use.tex; if (n.mat.uniforms.uHiMix.value > .5 && use === big) n.hiSwap = true; }
@@ -322,23 +322,55 @@ function fly(getT, getC, dur = 1100, arc = 0) {
   flight = {t0: performance.now(), dur: RM ? 1 : dur, tf: controls.target.clone(), cf: camera.position.clone(), getT, getC, arc};
   controls.enabled = false; controls.autoRotate = false;
 }
-function diveDist(n) { return Math.max(10, n.size * (sheet ? 2.5 : 1.95)); }
+function diveDist(n) { const v = n.media?.type === 'video' && n.media.src; return Math.max(10, n.size * (v ? (sheet ? 1.7 : 1.25) : (sheet ? 2.5 : 1.95))); }
 function flyToNode(n, arc = 0) {
   const dir = camera.position.clone().sub(controls.target).normalize(), d = diveDist(n);
   if (Math.abs(dir.y) > .6) { dir.y = Math.sign(dir.y) * .35; dir.normalize(); }
   fly(() => P[n.i], () => tmp.copy(P[n.i]).addScaledVector(dir, d), arc ? 1500 : 1100, arc);
 }
 
+/* ---------- media: a video plays inside its own node ---------- */
+let playing = null; // node whose video is live
+function startVideo(n) {
+  if (n.media?.type !== 'video' || !n.media.src) return;
+  if (!n.video) {
+    const el = document.createElement('video');
+    Object.assign(el, {src: n.media.src, playsInline: true, loop: true, preload: 'auto', poster: thumb(n.id, 1024)});
+    el.setAttribute('playsinline', '');
+    const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.NoColorSpace;
+    n.video = {el, tex};
+    el.addEventListener('timeupdate', () => playing === n && updateMediaUI(n));
+    el.addEventListener('play', () => updateMediaUI(n)); el.addEventListener('pause', () => updateMediaUI(n));
+  }
+  playing = n; n.mat.uniforms.uHi.value = n.video.tex; n.mat.uniforms.uStat.value = 0;
+  n.video.el.play().catch(() => updateMediaUI(n)); // blocked autoplay just leaves the play button showing
+}
+function stopVideo() {
+  const n = playing; if (!n) return; playing = null;
+  n.video.el.pause(); n.mat.uniforms.uStat.value = n.stat;
+  n.video.tex.dispose(); n.video.el.removeAttribute('src'); n.video.el.load(); n.video = null;
+  n.mat.uniforms.uHi.value = BLANK; n.mat.uniforms.uHiMix.value = 0;
+}
+const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
+function updateMediaUI(n) {
+  const box = $('#panel .player'); if (!box || !n.video) return; const el = n.video.el;
+  box.querySelector('.pp').textContent = el.paused ? 'Play' : 'Pause';
+  box.querySelector('.mu').textContent = el.muted ? 'Unmute' : 'Mute';
+  box.querySelector('.bar i').style.width = (el.duration ? el.currentTime / el.duration * 100 : 0) + '%';
+  box.querySelector('.tm').textContent = `${fmt(el.currentTime)} / ${fmt(el.duration)}`;
+}
+
 /* ---------- dive, follow, close ---------- */
 function dive(n, edge = null) {
   if (!n) return;
+  if (playing && playing !== n) stopVideo();
   walkEdge = edge; focus = n; hover = null; hideTip();
   if (path[path.length - 1] !== n) { path.push(n); if (path.length > 64) path.shift(); }
-  flyToNode(n, edge ? 14 : 0); openPanel(n); renderPath(); setHL(); applyOffset();
+  flyToNode(n, edge ? 14 : 0); openPanel(n); renderPath(); setHL(); applyOffset(); startVideo(n);
   try { history.replaceState(null, '', '#' + n.id); } catch (e) {}
 }
 function closePanel() {
-  focus = null; walkEdge = null; $('#panel').classList.remove('on'); $('#ld').setAttribute('opacity', 0);
+  stopVideo(); focus = null; walkEdge = null; $('#panel').classList.remove('on'); $('#ld').setAttribute('opacity', 0);
   applyOffset(); setHL(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 }
 function reset() { closePanel(); fly(() => HOME.t, () => (layout === 'time' ? TIMEV : HOME.c), 1200); }
@@ -351,6 +383,7 @@ function openPanel(n) {
     <h2 id="ph">${esc(n.title)}</h2>
     <div class="meta mono">${esc(MED[n.medium] || n.medium)} · ${esc(n.possible ? 'Possible' : STAT[n.status])} · ${esc(yearTxt(n))}</div>
     <p class="sum">${esc(n.summary)}</p>
+    ${n.media?.type === 'video' && n.media.src ? `<div class="player"><button class="pp">Play</button><div class="bar" role="slider" aria-label="Seek" tabindex="0"><i></i></div><span class="tm mono">0:00</span><button class="mu">Mute</button></div>${n.media.version ? `<div class="ver mono">Version ${esc(n.media.version)}</div>` : ''}` : ''}
     ${links.length ? `<div class="links">${links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
     ${(n.confirm || []).length ? `<p class="conf mono">To confirm: ${esc(n.confirm.join(', '))}</p>` : ''}
     <h3>${doors.length ? 'Doorways' : 'No doorways yet'}</h3>
@@ -358,6 +391,14 @@ function openPanel(n) {
   p.classList.add('on'); p.scrollTop = 0;
   p.querySelector('.x').onclick = closePanel;
   p.querySelectorAll('.door').forEach(b => b.onclick = () => dive(byId[b.dataset.id], E[+b.dataset.e]));
+  const pl = p.querySelector('.player');
+  if (pl) {
+    pl.querySelector('.pp').onclick = () => { const el = n.video?.el; if (!el) return startVideo(n); el.paused ? el.play() : el.pause(); };
+    pl.querySelector('.mu').onclick = () => { const el = n.video?.el; if (el) { el.muted = !el.muted; updateMediaUI(n); } };
+    const seek = e => { const el = n.video?.el, r = pl.querySelector('.bar').getBoundingClientRect(); if (el?.duration) el.currentTime = clamp((e.clientX - r.left) / r.width) * el.duration; };
+    pl.querySelector('.bar').onclick = seek;
+    pl.querySelector('.bar').onkeydown = e => { const el = n.video?.el; if (!el) return; if (e.key === 'ArrowRight') el.currentTime += 5; if (e.key === 'ArrowLeft') el.currentTime -= 5; };
+  }
   if (matchMedia('(hover:hover)').matches) p.focus({preventScroll: true});
 }
 function renderPath() {
@@ -479,7 +520,7 @@ function frame(now) {
   controls.update();
 
   N.forEach(n => { n.mesh.position.copy(P[n.i]);
-    const u = n.mat.uniforms.uHiMix, has = n.mat.uniforms.uHi.value !== BLANK && n.wantHi;
+    const u = n.mat.uniforms.uHiMix, has = n.mat.uniforms.uHi.value !== BLANK && (n.wantHi || n.video);
     u.value = has ? Math.min(1, u.value + .06) : Math.max(0, u.value - .03); });
   const ep = eg.attributes.position, ed = eg.attributes.dist;
   E.forEach(e => { const a = P[e.a.i], b = P[e.b.i]; ep.setXYZ(e.i*2, a.x, a.y, a.z); ep.setXYZ(e.i*2+1, b.x, b.y, b.z); ed.setX(e.i*2, 0); ed.setX(e.i*2+1, a.distanceTo(b)); });
@@ -536,4 +577,4 @@ requestAnimationFrame(frame);
 setHL();
 document.fonts?.ready.then(() => N.forEach(n => n.lw = 0));
 if (matchMedia('(hover: none)').matches) $('#hint').textContent = 'Drag to orbit · pinch to zoom · tap a work';
-window.__map = {N, E, P, setLayout, dive, reset, texCache, get focus() { return focus; }};
+window.__map = {get playing() { return playing; }, N, E, P, setLayout, dive, reset, texCache, get focus() { return focus; }};

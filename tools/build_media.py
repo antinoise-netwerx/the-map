@@ -10,7 +10,7 @@ Source lookup: SOURCES below maps a node to its file; MOSAICS builds parents fro
 Shape follows the node's medium (record, page, app tile, screen, panel, hexagon).
 Run: python3 tools/build_media.py
 """
-import json, math, pathlib
+import json, math, pathlib, hashlib
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -29,7 +29,7 @@ SOURCES.update({
     "tpose": ("tpose.png", "center"), "entropy": ("entropy.png", "center"), "token": ("token.png", "top"),
     "gauntlet": ("gauntlet.png", "center"), "genesis-vex": ("genesis-vex.png", "center"), "temporal": ("temporal.png", "center"),
     "forum": ("forum.png", "top"), "sp-conceptions": ("sp-conceptions.jpg", "center"),
-    "the-map": ("the-map.png", "center"), "hago": ("hago.png", "center"),
+    "the-map": ("the-map.png", "center"), "hago": ("hago.png", "center"), "tpi": ("ten-per-infinity.png", "center"),
 })
 MOSAICS = {"codex": ["codex-v1", "codex-v2"]}
 TILE, PAD = 64, 2
@@ -61,7 +61,7 @@ def main():
     atlas = Image.new("RGB", (side, side), "#0a0a0a")
     meta = {}
     for j, i in enumerate(ids):
-        n = nodes[i]; aspect = ASPECT.get(n["medium"], (1, 1))
+        n = nodes[i]; aspect = tuple(n["aspect"]) if n.get("aspect") else ASPECT.get(n["medium"], (1, 1))
         anchor = SOURCES.get(i, ("", "center"))[1]
         im = crop(cache[i], aspect, anchor)
         for size in (1024, 256):
@@ -72,9 +72,11 @@ def main():
         tile = t.resize((TILE, TILE), Image.NEAREST); tile.paste(t, (PAD, PAD))  # edge pixels padded out to stop mip bleed
         x, y = (j % per) * TILE, (j // per) * TILE
         atlas.paste(tile, (x, y))
-        meta[i] = {"aspect": list(aspect), "tile": [(x + PAD) / side, (y + PAD) / side, (x + TILE - PAD) / side, (y + TILE - PAD) / side]}
+        ver = hashlib.sha1((OUT / "n" / f"{i}-1024.webp").read_bytes() + (OUT / "n" / f"{i}-256.webp").read_bytes()).hexdigest()[:8]
+        meta[i] = {"aspect": list(aspect), "v": ver, "tile": [(x + PAD) / side, (y + PAD) / side, (x + TILE - PAD) / side, (y + TILE - PAD) / side]}
     atlas.save(OUT / "atlas.webp", quality=85)
-    (ROOT / "data" / "media.json").write_text(json.dumps({"atlas": "media/atlas.webp", "nodes": meta}, indent=1))
+    av = hashlib.sha1((OUT / "atlas.webp").read_bytes()).hexdigest()[:8]  # content hashes bust long-lived caches when an image changes
+    (ROOT / "data" / "media.json").write_text(json.dumps({"atlas": f"media/atlas.webp?v={av}", "nodes": meta}, indent=1))
     missing = [i for i in nodes if i not in cache]
     print(f"{len(ids)} nodes tiered, atlas {side}px; missing sources: {missing or 'none'}")
 

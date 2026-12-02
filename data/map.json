@@ -1,5 +1,5 @@
 {
- "_readme": "Edit freely. node: id, title, imprint, medium (music|writing|visual|system|tool|video|story), status (finished|in-progress|perpetual), year, order (sorts within a year on the Time spiral; month.day works), summary, media {type}, links [{label,url}], tags[], optional weight, serial {first, step, turn, lift} on a parent to spiral its children out in order (children carry track: 1..n), tone, possible, confirm[]. edge: source, target, kind (lineage|theme|collaborator|contains|remix), note, optional confirm. Images come from tools/build_media.py; add a source there for a new node.",
+ "_readme": "Edit freely. node: id, title, imprint, medium (music|writing|visual|system|tool|video|story), status (finished|in-progress|perpetual), year, order (sorts within a year on the Time spiral; month.day works), summary, media {type}, links [{label,url}], tags[], optional weight, aspect [w,h] to override the medium's shape, serial {first, step, turn} (turn 137.508 = golden angle, even coverage) on a parent to spiral its children out in order (children carry track: 1..n), tone, possible, confirm[]. edge: source, target, kind (lineage|theme|collaborator|contains|remix), note, optional confirm. Images come from tools/build_media.py; add a source there for a new node.",
  "root": "antinoise",
  "imprints": {
   "antinoise": {
@@ -186,9 +186,8 @@
    ],
    "serial": {
     "first": 22,
-    "step": 6,
-    "turn": 36,
-    "lift": 1
+    "step": 5,
+    "turn": 137.508
    }
   },
   {
@@ -822,6 +821,31 @@
     "year",
     "status"
    ]
+  },
+  {
+   "id": "tpi",
+   "title": "Ten Per Infinity",
+   "imprint": "slutpop",
+   "medium": "video",
+   "aspect": [
+    9,
+    16
+   ],
+   "status": "in-progress",
+   "year": 2026,
+   "order": 11.5,
+   "summary": "First single from S2. Lyric video, hook cut (0:59–1:37).",
+   "media": {
+    "type": "video",
+    "src": "media/v/ten-per-infinity-hook-v3r3.mp4",
+    "version": "v3r3"
+   },
+   "links": [],
+   "tags": [],
+   "confirm": [
+    "title styling",
+    "date"
+   ]
   }
  ],
  "edges": [
@@ -1101,6 +1125,12 @@
    "kind": "theme",
    "note": "",
    "confirm": true
+  },
+  {
+   "source": "sp-s2",
+   "target": "tpi",
+   "kind": "contains",
+   "note": "First single"
   }
  ]
 }
