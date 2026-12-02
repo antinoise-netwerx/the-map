@@ -154,7 +154,7 @@ const NODE_VS = `uniform float uSize;uniform vec2 uAsp;varying vec2 vUv;varying 
 void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);vDepth=-mv.z;mv.xy+=position.xy*uAsp*uSize*1.45;gl_Position=projectionMatrix*mv;}`;
 const NODE_FS = `precision highp float;
 uniform sampler2D uAtlas,uHi;uniform vec4 uTile;uniform vec2 uAsp;uniform vec3 uCol,uRim;
-uniform float uShape,uStat,uSeed,uHL,uFade,uTime,uPx,uHiMix,uFogNear,uFogRange;varying vec2 vUv;varying float vDepth;
+uniform float uShape,uStat,uSeed,uHL,uFade,uTime,uPx,uHiMix,uFogNear,uFogRange,uAge;varying vec2 vUv;varying float vDepth;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float hex(vec2 p,float r){p=abs(p);return max(dot(p,vec2(.8660254,.5)),p.y)-r;}
@@ -180,6 +180,7 @@ void main(){
   float m=.5+.5*sin(uTime*1.3+uSeed*30.);
   float g=max(far*.55,uStat>.5&&uStat<1.5?(.14+.3*far)*smoothstep(.2,.8,m):0.);
   float n=h(floor(gl_FragCoord.xy/1.6)+floor(uTime*11.)+uSeed*91.);
+  g=max(g,uAge*.6);c=mix(vec3(dot(c,vec3(.33))),c,1.-uAge*.45);
   c=mix(c,mix(uCol*.55,uCol*1.15,n),g*.7);
   c=mix(c,uCol,(1.-smoothstep(8.,40.,uPx))*.35);
   if(uStat>2.5){c=mix(vec3(dot(c,vec3(.33))),c,.25)*.6;}
@@ -196,15 +197,28 @@ void main(){
   gl_FragColor=vec4(col,a);
 }`;
 const quad = new THREE.PlaneGeometry(1, 1);
-N.forEach(n => {
-  n.mat = new THREE.ShaderMaterial({
-    uniforms: {uAtlas: shared.uAtlas, uTime: shared.uTime, uFade: shared.uFade, uFogNear: shared.uFogNear, uFogRange: shared.uFogRange, uHi: {value: BLANK}, uHiMix: {value: 0},
-      uTile: {value: new THREE.Vector4(...n.tile)}, uAsp: {value: new THREE.Vector2(n.ax, n.ay)}, uCol: {value: n.col}, uRim: {value: n.rim},
-      uShape: {value: SHAPE[n.medium] ?? 4}, uStat: {value: n.stat}, uSeed: {value: n.seed}, uHL: {value: 1}, uPx: {value: 0}, uSize: {value: n.size / 2}},
-    vertexShader: NODE_VS, fragmentShader: NODE_FS, transparent: true, depthWrite: false, extensions: {derivatives: true}
-  });
-  n.mesh = new THREE.Mesh(quad, n.mat); n.mesh.frustumCulled = false; n.mesh.renderOrder = 2; scene.add(n.mesh);
+const nodeMat = (n, o = {}) => new THREE.ShaderMaterial({
+  uniforms: {uAtlas: shared.uAtlas, uTime: shared.uTime, uFade: o.fade || shared.uFade, uFogNear: shared.uFogNear, uFogRange: shared.uFogRange, uHi: {value: BLANK}, uHiMix: {value: 0},
+    uTile: {value: new THREE.Vector4(...(o.tile || n.tile))}, uAsp: {value: new THREE.Vector2(o.ax ?? n.ax, o.ay ?? n.ay)}, uCol: {value: n.col}, uRim: {value: n.rim},
+    uShape: {value: SHAPE[n.medium] ?? 4}, uStat: {value: o.stat ?? n.stat}, uSeed: {value: n.seed}, uHL: {value: o.hl ?? 1}, uPx: {value: 0}, uSize: {value: (o.size ?? n.size) / 2}, uAge: {value: o.age ?? 0}},
+  vertexShader: NODE_VS, fragmentShader: NODE_FS, transparent: true, depthWrite: false, extensions: {derivatives: true}
 });
+const norm = a => { const m = Math.max(...a); return [a[0] / m, a[1] / m]; };
+N.forEach(n => {
+  n.mat = nodeMat(n);
+  n.mesh = new THREE.Mesh(quad, n.mat); n.mesh.frustumCulled = false; n.mesh.renderOrder = 2; scene.add(n.mesh);
+  n.tax = n.ax; n.tay = n.ay;
+  // earlier versions trail behind the work when you dive in: older ones carry more grain
+  const vs = n.versions || [];
+  n.sel = vs.length - 1;
+  n.ghosts = vs.slice(0, -1).map((v, k) => {
+    const key = `${n.id}~${k}`, m = M.nodes[key], [ax, ay] = norm(v.aspect || n.aspect), fade = {value: 0};
+    const mat = nodeMat(n, {tile: m?.tile, ax, ay, stat: 0, hl: 0, size: n.size * .72, age: .25 + .6 * (vs.length - 2 - k) / Math.max(1, vs.length - 2), fade});
+    const mesh = new THREE.Mesh(quad, mat); mesh.frustumCulled = false; mesh.renderOrder = 1; scene.add(mesh);
+    return {n, k, v, key, mat, mesh, fade, vis: 0, ax, s: {x: 0, y: 0, r: 0, z: 2}};
+  });
+});
+const GHOSTS = N.flatMap(n => n.ghosts);
 
 /* edges */
 const eg = new THREE.BufferGeometry();
@@ -326,16 +340,20 @@ function diveDist(n) { const v = n.media?.type === 'video' && n.media.src; retur
 function flyToNode(n, arc = 0) {
   const dir = camera.position.clone().sub(controls.target).normalize(), d = diveDist(n);
   if (Math.abs(dir.y) > .6) { dir.y = Math.sign(dir.y) * .35; dir.normalize(); }
+  const fwd = dir.clone().negate(), right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize(), up = new THREE.Vector3().crossVectors(right, fwd);
+  n.trail = fwd.multiplyScalar(1.15).addScaledVector(right, sheet ? -.3 : -.62).addScaledVector(up, sheet ? .1 : -.12);
   fly(() => P[n.i], () => tmp.copy(P[n.i]).addScaledVector(dir, d), arc ? 1500 : 1100, arc);
 }
 
 /* ---------- media: a video plays inside its own node ---------- */
 let playing = null; // node whose video is live
+const curSrc = n => n.versions?.length ? n.versions[n.sel].src : n.media?.src;
 function startVideo(n) {
-  if (n.media?.type !== 'video' || !n.media.src) return;
+  if (n.media?.type !== 'video' || !curSrc(n)) return;
+  if (n.video && n.video.el.getAttribute('src') !== curSrc(n)) { n.video.el.src = curSrc(n); }
   if (!n.video) {
     const el = document.createElement('video');
-    Object.assign(el, {src: n.media.src, playsInline: true, loop: true, preload: 'auto', poster: thumb(n.id, 1024)});
+    Object.assign(el, {src: curSrc(n), playsInline: true, loop: true, preload: 'auto', poster: thumb(n.id, 1024)});
     el.setAttribute('playsinline', '');
     const tex = new THREE.VideoTexture(el); tex.colorSpace = THREE.NoColorSpace;
     n.video = {el, tex};
@@ -349,9 +367,17 @@ function stopVideo() {
   const n = playing; if (!n) return; playing = null;
   n.video.el.pause(); n.mat.uniforms.uStat.value = n.stat;
   n.video.tex.dispose(); n.video.el.removeAttribute('src'); n.video.el.load(); n.video = null;
+  if (n.versions?.length) selectVersion(n, n.versions.length - 1, false);
   n.mat.uniforms.uHi.value = BLANK; n.mat.uniforms.uHiMix.value = 0;
 }
 const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
+function selectVersion(n, k, play = true) {
+  n.sel = k; const v = n.versions[k]; [n.tax, n.tay] = norm(v.aspect || n.aspect);
+  if (play) startVideo(n);
+  const ver = $('#panel .ver'); if (ver && focus === n) ver.textContent = verLine(n);
+  document.querySelectorAll('#panel .vers button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
+}
+const verLine = n => { const v = n.versions?.[n.sel]; return v ? `${v.label} · ${v.date}${v.note ? ' · ' + v.note : ''}` : n.media?.version ? `Version ${n.media.version}` : ''; };
 function updateMediaUI(n) {
   const box = $('#panel .player'); if (!box || !n.video) return; const el = n.video.el;
   box.querySelector('.pp').textContent = el.paused ? 'Play' : 'Pause';
@@ -383,7 +409,8 @@ function openPanel(n) {
     <h2 id="ph">${esc(n.title)}</h2>
     <div class="meta mono">${esc(MED[n.medium] || n.medium)} · ${esc(n.possible ? 'Possible' : STAT[n.status])} · ${esc(yearTxt(n))}</div>
     <p class="sum">${esc(n.summary)}</p>
-    ${n.media?.type === 'video' && n.media.src ? `<div class="player"><button class="pp">Play</button><div class="bar" role="slider" aria-label="Seek" tabindex="0"><i></i></div><span class="tm mono">0:00</span><button class="mu">Mute</button></div>${n.media.version ? `<div class="ver mono">Version ${esc(n.media.version)}</div>` : ''}` : ''}
+    ${n.media?.type === 'video' && n.media.src ? `<div class="player"><button class="pp">Play</button><div class="bar" role="slider" aria-label="Seek" tabindex="0"><i></i></div><span class="tm mono">0:00</span><button class="mu">Mute</button></div><div class="ver mono">${esc(verLine(n))}</div>` : ''}
+    ${n.versions?.length > 1 ? `<h3>Versions</h3><div class="vers">${n.versions.map((v, k) => `<button data-k="${k}" aria-pressed="${k === n.sel}"><b>${esc(v.label)}</b><span class="mono">${esc(v.date)}</span></button>`).join('')}</div>` : ''}
     ${links.length ? `<div class="links">${links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
     ${(n.confirm || []).length ? `<p class="conf mono">To confirm: ${esc(n.confirm.join(', '))}</p>` : ''}
     <h3>${doors.length ? 'Doorways' : 'No doorways yet'}</h3>
@@ -391,6 +418,7 @@ function openPanel(n) {
   p.classList.add('on'); p.scrollTop = 0;
   p.querySelector('.x').onclick = closePanel;
   p.querySelectorAll('.door').forEach(b => b.onclick = () => dive(byId[b.dataset.id], E[+b.dataset.e]));
+  p.querySelectorAll('.vers button').forEach(b => b.onclick = () => selectVersion(n, +b.dataset.k));
   const pl = p.querySelector('.player');
   if (pl) {
     pl.querySelector('.pp').onclick = () => { const el = n.video?.el; if (!el) return startVideo(n); el.paused ? el.play() : el.pause(); };
@@ -434,6 +462,9 @@ $('#vIso').onclick = () => setView({isolate: !view.isolate});
 
 /* ---------- pointer ---------- */
 let down = null;
+function pickGhost(x, y) { let best = null, bd = 1e9;
+  GHOSTS.forEach(g => { if (g.vis < .5 || g.s.z > 1) return; const d = Math.hypot(g.s.x - x, g.s.y - y), lim = Math.max(12, g.s.r); if (d < lim && d / lim < bd) { bd = d / lim; best = g; } });
+  return best; }
 function pick(x, y) { let best = null, bd = 1e9;
   N.forEach(n => { const s = scr[n.i]; if (s.z > 1 || n.hidden) return; const d = Math.hypot(s.x - x, s.y - y), lim = Math.max(14, s.r + 4); if (d < lim && d / lim + s.z * .01 < bd) { bd = d / lim + s.z * .01; best = n; } });
   return best; }
@@ -448,6 +479,10 @@ function interact() { idleT = performance.now(); controls.autoRotate = false; $(
 canvas.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, t: performance.now()}; interact(); });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || flight) return;
+  const g = pickGhost(e.clientX, e.clientY);
+  if (g) { if (hover) { hover = null; setHL(); } canvas.classList.add('pt'); const t = $('#tip'); t.style.setProperty('--c', g.n.impColor);
+    t.innerHTML = `<b>${esc(g.v.label)}</b><span class="mono">${esc(g.v.date)}${g.v.note ? ' · ' + esc(g.v.note) : ''}</span>`; t.style.opacity = 1;
+    t.style.transform = `translate(${g.s.x + g.s.r * g.ax + 10}px,${g.s.y - 18}px)`; return; }
   const n = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4 ? null : pick(e.clientX, e.clientY);
   if (n !== hover) { hover = n; setHL(); canvas.classList.toggle('pt', !!n); n ? showTip(n) : hideTip(); }
 });
@@ -455,6 +490,8 @@ canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; setHL
 canvas.addEventListener('pointerup', e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
   if (moved > 6 || dt > 600 || flight) return;
+  const g = pickGhost(e.clientX, e.clientY);
+  if (g) return selectVersion(g.n, g.k);
   const n = pick(e.clientX, e.clientY);
   if (n) dive(n); else if (focus) closePanel();
 });
@@ -519,6 +556,13 @@ function frame(now) {
   if (!flight && !focus && !RM && now - idleT > 7000) controls.autoRotate = true;
   controls.update();
 
+  N.forEach(n => { if (Math.abs(n.ax - n.tax) + Math.abs(n.ay - n.tay) > .002) { n.ax += (n.tax - n.ax) * .14; n.ay += (n.tay - n.ay) * .14; n.mat.uniforms.uAsp.value.set(n.ax, n.ay); } });
+  GHOSTS.forEach(g => { const n = g.n, on = focus === n && n.trail; g.vis += ((on ? 1 : 0) - g.vis) * .09;
+    const j = n.ghosts.length - g.k, e = ease(clamp(g.vis));
+    if (n.trail) g.mesh.position.copy(P[n.i]).addScaledVector(n.trail, n.size * j * e); else g.mesh.position.copy(P[n.i]);
+    g.fade.value = g.vis * shared.uFade.value; g.mat.uniforms.uHL.value = g.vis < .02 ? 0 : n.sel === g.k ? 2 : 1;
+    if (g.vis > .5) { const t = want(thumb(g.key, 256)); if (t.state === 'ready' && g.mat.uniforms.uHi.value !== t.tex) g.mat.uniforms.uHi.value = t.tex; }
+    g.mat.uniforms.uHiMix.value = g.mat.uniforms.uHi.value !== BLANK ? Math.min(1, g.mat.uniforms.uHiMix.value + .06) : 0; });
   N.forEach(n => { n.mesh.position.copy(P[n.i]);
     const u = n.mat.uniforms.uHiMix, has = n.mat.uniforms.uHi.value !== BLANK && (n.wantHi || n.video);
     u.value = has ? Math.min(1, u.value + .06) : Math.max(0, u.value - .03); });
@@ -542,6 +586,8 @@ function frame(now) {
   });
   const td = camera.position.distanceTo(controls.target);
   shared.uFogNear.value = td * .85; shared.uFogRange.value = view.falloff ? 30 + (100 - view.falloff) * 4 : 1e5;
+  GHOSTS.forEach(g => { if (g.vis < .02) { g.s.z = 2; return; } v3.copy(g.mesh.position); const dist = v3.distanceTo(camera.position); v3.project(camera);
+    g.s.x = (v3.x + 1) / 2 * W; g.s.y = (1 - v3.y) / 2 * H; g.s.z = v3.z; g.s.r = .5 * g.n.size * .72 * scale / Math.max(dist, 1); g.mat.uniforms.uPx.value = g.s.r * 2; });
   streamLOD(now);
   renderer.render(scene, camera);
 

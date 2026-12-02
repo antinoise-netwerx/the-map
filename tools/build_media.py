@@ -31,6 +31,7 @@ SOURCES.update({
     "forum": ("forum.png", "top"), "sp-conceptions": ("sp-conceptions.jpg", "center"),
     "the-map": ("the-map.png", "center"), "hago": ("hago.png", "center"), "tpi": ("ten-per-infinity.png", "center"),
 })
+SOURCES.update({"tpi~0": ("tpi-v2-1m04.png", "center"), "tpi~1": ("tpi-v3r3-motiontest-1m04.png", "center"), "tpi~2": ("tpi-v3r3-1m04.png", "center")})
 MOSAICS = {"codex": ["codex-v1", "codex-v2"]}
 TILE, PAD = 64, 2
 
@@ -51,6 +52,10 @@ def mosaic(ids, cache):
 def main():
     data = json.loads((ROOT / "data" / "map.json").read_text())
     nodes = {n["id"]: n for n in data["nodes"]}
+    # earlier versions of a work get their own tiles, keyed "<id>~<index>"; the last version is the work's own image
+    for n in data["nodes"]:
+        for k, v in enumerate(n.get("versions", [])[:-1]):
+            nodes[f'{n["id"]}~{k}'] = {"id": f'{n["id"]}~{k}', "medium": n["medium"], "aspect": v.get("aspect")}
     cache = {k: Image.open(SRC / f).convert("RGB") for k, (f, _) in SOURCES.items() if (SRC / f).exists()}
     for k, kids in MOSAICS.items():
         cache[k] = mosaic(kids, cache)

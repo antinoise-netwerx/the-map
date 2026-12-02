@@ -48,6 +48,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .player .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c)}
 .player .tm{font-size:11px;color:var(--mute);white-space:nowrap}
 .ver{font-size:11px;color:var(--mute);margin-bottom:6px}
+.vers{display:flex;flex-wrap:wrap;gap:6px}
+.vers button{display:grid;text-align:left;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:6px}
+.vers button b{font-weight:500;font-size:13px}.vers button span{font-size:10px;color:var(--mute)}
+.vers button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#0a0a0a)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--c) 55%,#0a0a0a);border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
 .links a:hover{background:color-mix(in srgb,var(--c) 16%,#0a0a0a)}
