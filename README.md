@@ -12,6 +12,8 @@ Serial preset: give a parent node `"serial": {"first": 22, "step": 6, "turn": 36
 Versions: give a work `versions` [{label, date, note, src, aspect}], oldest first, last = current. Diving in fans earlier versions out behind the work, older ones grainier; picking one plays it in the node, which reshapes to that version's frame. Version tiles are keyed `<id>~<index>` in `tools/build_media.py`.
 View panel: depth falloff, connectors (all / focused / off), and neighbours-only while dived. Keys: C cycles connectors, O toggles neighbours-only.
 
+`docs/feasibility.md`: what this proves, cost tiers with checked prices, the federated (git.Well) comparison, and the biggest risk.
+
 ## Studio: `?edit`
 
 Open the map with `?edit` (locally http://localhost:8000/?edit, or on the live site) to build it by hand. Everything you do is kept as a draft in that browser (IndexedDB) with undo, and nothing is published until the bundle comes back into this repo.
